@@ -1,0 +1,7 @@
+{
+  "name": "c4na-web",
+  "private": true,
+  "scripts": {
+    "build": "rm -rf dist && mkdir -p dist && if [ -d public ]; then cp -r public/. dist/; elif [ -f index.html ]; then cp index.html dist/ && cp -r data dist/; else echo \"PWD=$(pwd)\" && ls -la && exit 1; fi"
+  }
+}

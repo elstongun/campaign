@@ -1,0 +1,40 @@
+[
+  {
+    "run_id": "campaign-111t-llm-v2",
+    "scenario_id": "scenario:campaign-game",
+    "scenario_name": "The Campaign for North Africa (campaign game)",
+    "seed": 19400913,
+    "turns_requested": 111,
+    "turns_completed": 111,
+    "total_frames": 334,
+    "model_name": "LFM3-1.7B-MIX-Q4_K_M",
+    "heuristic_only": false,
+    "elapsed_secs": 1261.73,
+    "total_llm_calls": 1554,
+    "total_llm_tokens": 115075,
+    "avg_tok_per_sec": 91.9,
+    "final_victory": {
+      "axis_vp": 307,
+      "cw_vp": 18,
+      "ratio": 17.06,
+      "leader": "Axis",
+      "level": "Axis Smashing Victory",
+      "automatic_winner": null,
+      "reason": "§64.76 Ratio 17.06:1 (Axis)"
+    },
+    "authenticity_checks": [
+      "Map hexes verified: 7073 across 5 sheets + Malta (4365 hexsides)",
+      "SPI Sept 1979 Errata Map D2228|D2328 escarpment verified",
+      "SPI Sept 1979 Errata overlays verified (E-008, E-025, E-031, E-035 — 4 patches active)",
+      "OA weapon-systems resolution verified: 503/504 TOE entries matched (99.8%)",
+      "SPI 49.3 Fuel Evaporation verified: 6% std / 9% CW GT 1-46 / +5% hot",
+      "Full SPI 1979 datasets loaded: 1024 OA counters, 102 aircraft, 280 reinf waves, 19 RN warships, 10 VP cities"
+    ],
+    "errata_applied": [
+      "E-031 (terrain-effects): Terrain Effects Chart: footnote 4 (level-three fortifications) belongs to Major City, not Swamp; a track does not cost 1 CP, it halves the cost of the hex's terrain (footnote 8 is right, the printed '1' is not)",
+      "E-025 (weather): The Weather Table's season rows are backwards: the game-turn bands belong to the opposite seasons (turns 1-12 are autumn, per the 29.1 calendar and the September 1940 start), so each row's turn bands are swapped with its opposite season's",
+      "E-008 (close-assault-results): Defender losses, +4 column, 10 % row: the printed range 24-45 overlaps the 15 % row; read 34-45 (SPI September 1979 errata)",
+      "E-035 (reinforcement-schedule): 4.43a, Commonwealth schedule: two entries were left out, the 42nd RTR arriving at Game-Turn 28 OpStage 2 with 4 medium trucks, and the 32nd Army Tank Brigade withdrawing at Game-Turn 64 OpStage 2 (Tpt 20/15); the 76/2 return's reference to 2/68 means that 64/2 withdrawal"
+    ]
+  }
+]

@@ -1,0 +1,10 @@
+[package]
+name = "cna-solvers"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+serde.workspace = true
+cna-data = { path = "../cna-data" }
+cna-core = { path = "../cna-core" }

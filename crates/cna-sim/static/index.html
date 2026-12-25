@@ -1,0 +1,1560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>c4na.xyz — The Campaign for North Africa (1979 SPI) · 1:1 Rust + 10-LLM Replay Studio</title>
+<meta name="description" content="Interactive 7,073-hex replay studio and full replayed combat, logistics, and 10-LLM commander logs for a 111-turn 1:1 Rust simulation of SPI's The Campaign for North Africa (1979)." />
+<link rel="canonical" href="https://www.c4na.xyz/" />
+<meta property="og:site_name" content="c4na.xyz" />
+<meta property="og:title" content="The Campaign for North Africa (1979 SPI) — First Completed 111-Turn Run" />
+<meta property="og:description" content="Watch all 111 Game-Turns (334 OpStages), inspect 949 historical counters across 7,073 hexes, and search all 1,554 LLM commander dispatches &amp; 1,926 SPI combat/logistics events." />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://www.c4na.xyz/" />
+<meta property="og:image" content="https://www.c4na.xyz/card.jpg" />
+<meta property="og:image:secure_url" content="https://www.c4na.xyz/card.jpg" />
+<meta property="og:image:type" content="image/jpeg" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="Interactive 7,073-hex map of the 1940–1943 North Africa theater showing Axis and Commonwealth counters and air sortie arcs from Tobruk to Alexandria." />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="The Campaign for North Africa (1979 SPI) — First Completed 111-Turn Run" />
+<meta name="twitter:description" content="7,073 hexes · 111 Game-Turns · 949 historical counters · 10 autonomous LLM commanders playing SPI's legendary 1979 wargame end-to-end." />
+<meta name="twitter:image" content="https://www.c4na.xyz/card.jpg" />
+<meta name="twitter:image:alt" content="Interactive 7,073-hex map of the 1940–1943 North Africa theater showing Axis and Commonwealth counters and air sortie arcs from Tobruk to Alexandria." />
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%23171b20'/%3E%3Crect x='4' y='6' width='24' height='20' rx='2' fill='%23b85038' stroke='%23eab95c' stroke-width='2'/%3E%3Cline x1='5' y1='7' x2='27' y2='25' stroke='%23f7f3e8' stroke-width='2'/%3E%3Cline x1='27' y1='7' x2='5' y2='25' stroke='%23f7f3e8' stroke-width='2'/%3E%3C/svg%3E" />
+<style>
+  :root {
+    --bg: #0f1216;
+    --panel: #15191f;
+    --panel-2: #1c2129;
+    --panel-3: #232a34;
+    --border: #2b333e;
+    --text: #ebe6da;
+    --muted: #98a2af;
+    --axis: #e76d53;
+    --axis-bg: rgba(231, 109, 83, 0.14);
+    --cw: #4fb3e8;
+    --cw-bg: rgba(79, 179, 232, 0.14);
+    --gold: #ebb95b;
+    --green: #69c983;
+    --warn: #f0a44b;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    background: var(--bg); color: var(--text);
+    font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+    font-size: 12px;
+  }
+  a { color: var(--gold); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  .studio {
+    display: grid;
+    grid-template-rows: 48px minmax(0, 1fr) 82px;
+    width: 100vw; height: 100vh;
+  }
+  .studio.clean-mode {
+    grid-template-rows: 48px minmax(0, 1fr) 0px;
+  }
+  .studio.clean-mode .transport-wrap { display: none; }
+
+  /* Top War-Room Header */
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 14px; background: #12161b; border-bottom: 1px solid var(--border);
+    gap: 10px; min-width: 0;
+  }
+  .brand { display: flex; align-items: center; gap: 9px; min-width: 0; overflow: hidden; }
+  .badge {
+    background: linear-gradient(135deg, #c98f32, #ebb95b);
+    color: #15120c; font-weight: 800; font-size: 10px; letter-spacing: 0.08em;
+    padding: 3px 7px; border-radius: 3px; white-space: nowrap; flex-shrink: 0;
+  }
+  .title { font-weight: 800; font-size: 14px; letter-spacing: 0.015em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .subtitle {
+    color: var(--muted); font-size: 11px; white-space: nowrap;
+    overflow: hidden; text-overflow: ellipsis;
+  }
+  .top-meta { display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
+  .pill {
+    background: var(--panel-2); border: 1px solid var(--border);
+    padding: 4px 8px; border-radius: 4px; font-weight: 600; font-size: 11px;
+    white-space: nowrap; font-variant-numeric: tabular-nums;
+  }
+  .pill.gold { border-color: #6b5324; color: var(--gold); }
+  .pill.link-pill { cursor: pointer; color: var(--text); transition: border-color 0.12s; }
+  .pill.link-pill:hover { border-color: var(--gold); color: var(--gold); text-decoration: none; }
+
+  /* Main Split */
+  .main {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) clamp(350px, 33vw, 470px);
+    min-height: 0; min-width: 0; overflow: hidden;
+  }
+
+  /* Board Column */
+  .board-col {
+    position: relative; min-width: 0; min-height: 0;
+    background: #1b2c3c; overflow: hidden;
+  }
+  canvas#board {
+    display: block; width: 100%; height: 100%; cursor: grab;
+  }
+  canvas#board:active { cursor: grabbing; }
+
+  /* Loading Overlay */
+  .loader {
+    position: absolute; inset: 0; z-index: 40;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+    background: rgba(15, 18, 22, 0.92); backdrop-filter: blur(4px);
+    transition: opacity 0.25s;
+  }
+  .loader.hidden { opacity: 0; pointer-events: none; }
+  .spinner {
+    width: 34px; height: 34px; border-radius: 50%;
+    border: 3px solid var(--border); border-top-color: var(--gold);
+    animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Floating Top HUD */
+  .hud-strip {
+    position: absolute; top: 10px; left: 10px; right: 10px;
+    display: flex; justify-content: space-between; align-items: flex-start;
+    pointer-events: none; gap: 8px; flex-wrap: wrap;
+  }
+  .hud-card {
+    pointer-events: auto;
+    background: rgba(17, 21, 27, 0.90);
+    backdrop-filter: blur(6px);
+    border: 1px solid rgba(255, 255, 255, 0.11);
+    border-radius: 6px; padding: 7px 10px;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+  }
+  .hud-card.axis { border-left: 3px solid var(--axis); }
+  .hud-card.cw { border-left: 3px solid var(--cw); }
+  .hud-card.center { border-top: 2px solid var(--gold); text-align: center; min-width: 170px; }
+  .hud-h { font-size: 10px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 4px; }
+  .hud-grid { display: grid; grid-template-columns: repeat(3, auto); gap: 3px 12px; font-size: 11px; }
+  .kv span { color: var(--muted); font-size: 10px; margin-right: 4px; }
+  .kv b { font-variant-numeric: tabular-nums; }
+
+  /* Hex / Stack Inspector Popover */
+  .inspector {
+    position: absolute; bottom: 72px; left: 10px; z-index: 20;
+    width: min(370px, calc(100% - 20px)); max-height: 48%;
+    display: none; flex-direction: column;
+    background: rgba(17, 21, 27, 0.95); backdrop-filter: blur(8px);
+    border: 1px solid #485364; border-radius: 7px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6);
+    overflow: hidden;
+  }
+  .inspector.open { display: flex; }
+  .insp-head {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 7px 10px; background: #141920; border-bottom: 1px solid var(--border);
+  }
+  .insp-title { font-weight: 800; font-size: 12px; color: var(--gold); }
+  .insp-close {
+    background: none; border: none; color: var(--muted); cursor: pointer;
+    font-size: 15px; line-height: 1; padding: 0 4px;
+  }
+  .insp-close:hover { color: var(--text); }
+  .insp-body { overflow-y: auto; padding: 8px 10px; display: flex; flex-direction: column; gap: 6px; }
+  .insp-meta { font-size: 10.5px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 6px; }
+  .insp-tag {
+    background: var(--panel-3); border: 1px solid var(--border);
+    padding: 1px 6px; border-radius: 3px; color: var(--text); font-weight: 600;
+  }
+  .insp-dump {
+    background: rgba(235, 185, 91, 0.10); border: 1px solid rgba(235, 185, 91, 0.35);
+    border-radius: 4px; padding: 5px 7px; font-size: 10.5px;
+  }
+  .insp-unit {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    padding: 4px 7px; border-radius: 4px; background: var(--panel-2);
+    border-left: 3px solid var(--border); font-size: 10.5px;
+  }
+  .insp-unit.axis { border-left-color: var(--axis); }
+  .insp-unit.cw { border-left-color: var(--cw); }
+  .sup-badge {
+    font-size: 9.5px; padding: 1px 5px; border-radius: 3px; font-weight: 700;
+  }
+  .sup-InSupply { background: rgba(105, 201, 131, 0.16); color: var(--green); }
+  .sup-WaterShort { background: rgba(240, 164, 75, 0.22); color: var(--warn); }
+  .sup-PastaShort { background: rgba(231, 109, 83, 0.22); color: var(--axis); }
+  .sup-OutOfSupply { background: rgba(240, 65, 65, 0.28); color: #ff7e7e; }
+
+  /* Floating Bottom Camera Bar */
+  .cam-bar {
+    position: absolute; bottom: 10px; left: 10px; right: 10px;
+    display: flex; justify-content: space-between; align-items: center; gap: 6px;
+    pointer-events: none; flex-wrap: wrap;
+  }
+  .cam-group { display: flex; gap: 5px; align-items: center; pointer-events: auto; flex-wrap: wrap; }
+  .btn {
+    background: rgba(22, 27, 34, 0.92); color: var(--text);
+    border: 1px solid var(--border); border-radius: 4px;
+    padding: 5px 8px; font-size: 11px; font-weight: 600; cursor: pointer;
+    transition: background 0.12s, border-color 0.12s;
+  }
+  .btn:hover { background: #29313d; border-color: #4f5c6e; }
+  .btn.active { background: #2f3b4d; border-color: var(--gold); color: var(--gold); }
+  .hint-pill {
+    pointer-events: auto; font-size: 10px; color: var(--muted);
+    background: rgba(17, 21, 27, 0.85); border: 1px solid var(--border);
+    padding: 4px 8px; border-radius: 4px;
+  }
+
+  /* Right Panel: Tabbed War Room */
+  .side-col {
+    display: grid; grid-template-rows: 38px minmax(0, 1fr);
+    background: var(--panel); border-left: 1px solid var(--border);
+    min-width: 0; min-height: 0; overflow: hidden;
+  }
+  .tabs {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    background: #12161b; border-bottom: 1px solid var(--border);
+  }
+  .tab-btn {
+    background: none; border: none; border-bottom: 2px solid transparent;
+    color: var(--muted); font-size: 11px; font-weight: 700;
+    letter-spacing: 0.03em; cursor: pointer; padding: 0 6px;
+    transition: color 0.12s, border-color 0.12s, background 0.12s;
+  }
+  .tab-btn:hover { color: var(--text); background: rgba(255,255,255,0.03); }
+  .tab-btn.active { color: var(--gold); border-bottom-color: var(--gold); background: rgba(235, 185, 91, 0.06); }
+
+  .tab-pane {
+    display: none; flex-direction: column; min-height: 0; overflow: hidden;
+  }
+  .tab-pane.active { display: flex; }
+
+  .toolbar {
+    display: flex; align-items: center; gap: 6px; padding: 7px 9px;
+    background: #13171d; border-bottom: 1px solid var(--border); flex-wrap: wrap;
+  }
+  .search-in {
+    flex: 1; min-width: 110px;
+    background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
+    border-radius: 4px; padding: 4px 8px; font-size: 11px; outline: none;
+  }
+  .search-in:focus { border-color: var(--gold); }
+  .mini-sel {
+    background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
+    border-radius: 4px; padding: 4px 6px; font-size: 10.5px;
+  }
+  .seg { display: flex; border: 1px solid var(--border); border-radius: 4px; overflow: hidden; }
+  .seg button {
+    background: var(--panel-2); color: var(--muted); border: none;
+    padding: 4px 8px; font-size: 10.5px; font-weight: 700; cursor: pointer;
+  }
+  .seg button.active { background: #2f3b4d; color: var(--gold); }
+
+  .scroll-pane {
+    flex: 1; overflow-y: auto; padding: 7px 9px;
+    display: flex; flex-direction: column; gap: 6px; min-height: 0;
+  }
+
+  /* Commander Cards */
+  .side-divider {
+    font-size: 10px; font-weight: 800; letter-spacing: 0.09em; text-transform: uppercase;
+    padding: 2px 3px; margin-top: 2px;
+  }
+  .side-divider.axis { color: var(--axis); }
+  .side-divider.cw { color: var(--cw); }
+  .p-card {
+    background: var(--panel-2); border: 1px solid var(--border);
+    border-left-width: 3px; border-radius: 5px; padding: 6px 8px;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .p-card.clickable { cursor: pointer; }
+  .p-card.clickable:hover { background: #242b35; border-color: #4b5668; }
+  .p-card.axis { border-left-color: var(--axis); }
+  .p-card.cw { border-left-color: var(--cw); }
+  .p-card.spoke-now {
+    background: #252c36;
+    box-shadow: 0 0 0 1px rgba(235, 185, 91, 0.35);
+  }
+  .p-top {
+    display: flex; justify-content: space-between; align-items: center; gap: 6px;
+    margin-bottom: 2px;
+  }
+  .p-role { font-weight: 800; font-size: 11px; }
+  .p-dir {
+    font-family: ui-monospace, SFMono-Regular, monospace; font-size: 9.5px;
+    background: rgba(0, 0, 0, 0.35); color: var(--gold);
+    padding: 1px 5px; border-radius: 3px; max-width: 230px;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .p-persona { font-size: 10px; color: var(--muted); margin-bottom: 3px; }
+  .p-hl { font-weight: 700; font-size: 11px; color: #f6f2e8; margin-bottom: 2px; }
+  .p-sum { font-size: 10.5px; color: #c7cdd6; line-height: 1.34; }
+
+  /* Events */
+  .ev-item {
+    padding: 5px 7px; border-radius: 4px;
+    background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.04);
+    border-left: 3px solid #4c5666; font-size: 10.8px; line-height: 1.36;
+    cursor: pointer; transition: background 0.12s;
+  }
+  .ev-item:hover { background: rgba(255,255,255,0.08); }
+  .ev-item.combat { border-left-color: #f06553; background: rgba(240, 101, 83, 0.09); }
+  .ev-item.air { border-left-color: #e8c35a; background: rgba(232, 195, 90, 0.08); }
+  .ev-item.reinforcement { border-left-color: #69c983; background: rgba(105, 201, 131, 0.09); }
+  .ev-item.turn { border-left-color: #4fb3e8; background: rgba(79, 179, 232, 0.07); }
+  .ev-tag {
+    display: inline-block; font-family: ui-monospace, monospace; font-size: 9.5px;
+    color: var(--gold); margin-right: 5px; font-weight: 700;
+  }
+  .ev-hex {
+    display: inline-block; font-family: ui-monospace, monospace; font-size: 9.5px;
+    background: rgba(0,0,0,0.35); color: #cbd5e1; padding: 0 4px; border-radius: 2px;
+    margin-left: 4px;
+  }
+  .count-note {
+    font-size: 10px; color: var(--muted); padding: 2px 9px 0;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+
+  /* Audit Tab */
+  .audit-card {
+    background: var(--panel-2); border: 1px solid var(--border);
+    border-radius: 6px; padding: 9px 10px;
+  }
+  .audit-card h3 {
+    font-size: 11px; text-transform: uppercase; letter-spacing: 0.07em;
+    color: var(--gold); margin-bottom: 6px;
+  }
+  .stat-grid {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px;
+  }
+  .stat-box {
+    background: #14181e; border: 1px solid var(--border);
+    border-radius: 4px; padding: 6px 8px;
+  }
+  .stat-box .lbl { font-size: 9.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+  .stat-box .val { font-size: 13px; font-weight: 800; margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .check-list { list-style: none; display: flex; flex-direction: column; gap: 4px; font-size: 10.5px; color: #cfd5de; }
+  .check-list li::before { content: "✓ "; color: var(--green); font-weight: 800; }
+  .errata-list { list-style: none; display: flex; flex-direction: column; gap: 5px; font-size: 10.5px; color: #c7cdd6; line-height: 1.35; }
+  .errata-list li { padding-left: 8px; border-left: 2px solid var(--gold); }
+  .disc-list { list-style: disc; padding-left: 16px; display: flex; flex-direction: column; gap: 4px; font-size: 10.5px; color: #b8c0cc; line-height: 1.35; }
+
+  /* Bottom Transport + VP Timeline Sparkline */
+  .transport-wrap {
+    display: grid; grid-template-rows: 30px 52px;
+    background: #12161b; border-top: 1px solid var(--border);
+  }
+  .spark-row {
+    position: relative; border-bottom: 1px solid #20262f;
+    background: #0e1115; cursor: pointer;
+  }
+  canvas#sparkline { display: block; width: 100%; height: 100%; }
+  .spark-label {
+    position: absolute; top: 4px; left: 10px; pointer-events: none;
+    font-size: 9.5px; color: var(--muted); font-weight: 700; letter-spacing: 0.05em;
+  }
+  .spark-legend {
+    position: absolute; top: 4px; right: 10px; pointer-events: none;
+    font-size: 9.5px; display: flex; gap: 10px; color: var(--muted);
+  }
+  .transport {
+    display: flex; align-items: center; gap: 9px; padding: 0 14px;
+  }
+  select.run-sel {
+    background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
+    border-radius: 4px; padding: 5px 8px; font-size: 11px; max-width: 220px;
+  }
+  .scrubber-wrap { flex: 1; display: flex; align-items: center; gap: 10px; min-width: 0; }
+  input[type="range"]#scrubber { flex: 1; accent-color: var(--gold); cursor: pointer; }
+  .frame-readout {
+    font-family: ui-monospace, SFMono-Regular, monospace; font-size: 11px;
+    color: var(--gold); white-space: nowrap; min-width: 145px; text-align: right;
+  }
+
+  /* Responsive Mobile / Tablet fallback */
+  @media (max-width: 1260px) {
+    .subtitle { display: none; }
+  }
+  @media (max-width: 1080px) {
+    .title { display: none; }
+  }
+  @media (max-width: 960px) {
+    .main { grid-template-columns: 1fr; grid-template-rows: 52% 48%; }
+    .side-col { border-left: none; border-top: 1px solid var(--border); }
+    .pill.hide-sm { display: none; }
+    .hud-grid { grid-template-columns: repeat(2, auto); }
+  }
+</style>
+</head>
+<body>
+<div class="studio" id="studio">
+  <header class="topbar">
+    <div class="brand">
+      <span class="badge">c4na.xyz · SPI 1979 1:1</span>
+      <span class="title">The Campaign for North Africa</span>
+      <span class="subtitle" id="runSubtitle">Loading 111-turn 10-LLM playthrough...</span>
+    </div>
+    <div class="top-meta">
+      <span class="pill gold" id="turnBadge">GT 1 · Op 1</span>
+      <span class="pill hide-sm" id="weatherBadge">Weather: Normal</span>
+      <span class="pill hide-sm" id="initBadge">Init: Axis</span>
+      <span class="pill hide-sm" id="llmBadge">LFM3-1.7B</span>
+      <a class="pill link-pill" href="https://github.com/elstongun/campaign/blob/main/FAITHFULNESS.md" target="_blank" rel="noopener">Fidelity Doc</a>
+      <a class="pill link-pill" href="https://github.com/elstongun/campaign" target="_blank" rel="noopener">GitHub</a>
+    </div>
+  </header>
+
+  <main class="main">
+    <section class="board-col">
+      <div class="loader" id="loader">
+        <div class="spinner"></div>
+        <div id="loaderText" style="font-weight:700; color:var(--gold);">Loading 7,073 SPI Hexes &amp; 334 OpStage Frames...</div>
+      </div>
+
+      <canvas id="board"></canvas>
+
+      <div class="hud-strip">
+        <div class="hud-card axis">
+          <div class="hud-h" style="color: var(--axis);">Axis · 10th Army / DAK <span id="rommelTag"></span></div>
+          <div class="hud-grid" id="axisHud"></div>
+        </div>
+        <div class="hud-card center">
+          <div class="hud-h" style="color: var(--gold);">SPI §64.76 Victory</div>
+          <div id="vpHud" style="font-size: 12px; font-weight: 700;">—</div>
+        </div>
+        <div class="hud-card cw">
+          <div class="hud-h" style="color: var(--cw);">Commonwealth · WDF / 8th Army</div>
+          <div class="hud-grid" id="cwHud"></div>
+        </div>
+      </div>
+
+      <div class="inspector" id="inspector">
+        <div class="insp-head">
+          <span class="insp-title" id="inspTitle">Hex Inspector</span>
+          <button class="insp-close" id="inspClose" title="Close">×</button>
+        </div>
+        <div class="insp-body" id="inspBody"></div>
+      </div>
+
+      <div class="cam-bar">
+        <div class="cam-group">
+          <button class="btn active" id="camFrontier">Frontier</button>
+          <button class="btn" id="camLibya">Libya</button>
+          <button class="btn" id="camEgypt">Cyrenaica–Delta</button>
+          <button class="btn" id="camFull">Full 5-Sheet</button>
+          <button class="btn" id="btnZoomIn" title="Zoom In">+</button>
+          <button class="btn" id="btnZoomOut" title="Zoom Out">−</button>
+          <button class="btn" id="btnClean" title="Shortcut: H">Clean Mode (H)</button>
+        </div>
+        <span class="hint-pill">Click any hex/stack to inspect counters &amp; dumps</span>
+      </div>
+    </section>
+
+    <aside class="side-col">
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="chatter">10 Commanders</button>
+        <button class="tab-btn" data-tab="logs">Replayed Logs</button>
+        <button class="tab-btn" data-tab="audit">Fidelity &amp; Audit</button>
+      </div>
+
+      <!-- TAB 1: 10 Commanders -->
+      <div class="tab-pane active" id="pane-chatter">
+        <div class="toolbar">
+          <div class="seg" id="chatModeSeg">
+            <button class="active" data-mode="live">Live OpStage</button>
+            <button data-mode="all">All 1,554 Dispatches</button>
+          </div>
+          <select class="mini-sel" id="chatSideFilter" style="display:none;">
+            <option value="all">Both Sides</option>
+            <option value="axis">Axis Only</option>
+            <option value="cw">CW Only</option>
+          </select>
+          <select class="mini-sel" id="chatRoleFilter" style="display:none;">
+            <option value="all">All Roles</option>
+            <option value="CinC">C-in-C</option>
+            <option value="Logistics">Logistics</option>
+            <option value="RearArea">Rear Area</option>
+            <option value="Air">Air</option>
+            <option value="Frontline">Frontline</option>
+          </select>
+          <input class="search-in" id="chatSearch" placeholder="Search dispatches (pasta, Malta, Tobruk...)" style="display:none;" />
+        </div>
+        <div class="count-note" id="chatCountNote"></div>
+        <div class="scroll-pane" id="playersList"></div>
+      </div>
+
+      <!-- TAB 2: Replayed SPI Logs -->
+      <div class="tab-pane" id="pane-logs">
+        <div class="toolbar">
+          <div class="seg" id="logScopeSeg">
+            <button class="active" data-scope="frame">This OpStage</button>
+            <button data-scope="all">Full 111T Log</button>
+          </div>
+          <select class="mini-sel" id="logCatFilter">
+            <option value="all">All Categories</option>
+            <option value="combat">Combat (§12–17)</option>
+            <option value="air">Air Ops (§40)</option>
+            <option value="turn">Turn / Weather / Pasta</option>
+            <option value="reinforcement">Reinforcements</option>
+          </select>
+          <input class="search-in" id="logSearch" placeholder="Filter (CAPTURE, KO tanks, Sollum, Rainstorm...)" />
+        </div>
+        <div class="count-note">
+          <span id="logCountText">—</span>
+          <span id="rawDownloads" style="display:flex; gap:8px;"></span>
+        </div>
+        <div class="scroll-pane" id="eventsList"></div>
+      </div>
+
+      <!-- TAB 3: Rules Fidelity & Red-Team Audit -->
+      <div class="tab-pane" id="pane-audit">
+        <div class="scroll-pane" id="auditPane"></div>
+      </div>
+    </aside>
+  </main>
+
+  <footer class="transport-wrap">
+    <div class="spark-row" id="sparkRow" title="Click anywhere on the VP Timeline to jump directly to that turn">
+      <canvas id="sparkline"></canvas>
+      <span class="spark-label">SPI §64.73 VP TIMELINE (GT 1–111)</span>
+      <span class="spark-legend">
+        <span><b style="color:var(--axis);">■</b> Axis VP</span>
+        <span><b style="color:var(--cw);">■</b> CW VP</span>
+        <span><b style="color:var(--gold);">│</b> ★ Rommel GT 20</span>
+      </span>
+    </div>
+    <div class="transport">
+      <select class="run-sel" id="runSelect"></select>
+      <button class="btn" id="btnStepBack" title="Left Arrow">◀</button>
+      <button class="btn active" id="btnPlay" title="Space">▶ Play</button>
+      <button class="btn" id="btnStepFwd" title="Right Arrow">▶</button>
+      <select class="run-sel" id="speedSel" style="width: 72px;">
+        <option value="1400">0.5×</option>
+        <option value="750" selected>1×</option>
+        <option value="350">2×</option>
+        <option value="170">4×</option>
+        <option value="80">8×</option>
+        <option value="40">16×</option>
+      </select>
+      <div class="scrubber-wrap">
+        <input type="range" id="scrubber" min="0" max="0" value="0" />
+        <span class="frame-readout" id="frameReadout">Frame 0 / 0</span>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<script>
+const TERRAIN_COLOR = {
+  "clear": "#d6c39b",
+  "desert": "#dec99d",
+  "gravel": "#cbb78e",
+  "rough": "#b3996d",
+  "broken": "#a78c62",
+  "rock": "#9a866a",
+  "mountain": "#7f6a52",
+  "heavy-mountain": "#68543e",
+  "sand-sea": "#e7ce8b",
+  "salt-marsh": "#8ea89c",
+  "qattara": "#6e8780",
+  "delta": "#7ca367",
+  "cultivated": "#95b275",
+  "oasis": "#5c9d64",
+  "sea": "#264663"
+};
+const SUPPLY_NAMES = ["InSupply", "WaterShort", "PastaShort", "OutOfSupply"];
+
+let STATIC_MODE = false;
+let MAP = null;
+let HEX_BY_IDX = new Map();
+let HEX_BY_ID = new Map();
+let VP_BY_IDX = new Map();
+let RUNS = [];
+let CURRENT_META = null;
+let FRAMES = [];
+let ALL_EVENTS = [];
+let ALL_CHATTER = [];
+let CUR_IDX = 0;
+let PREV_UNITS = new Map();
+let SELECTED_HEX = null;
+let HIGHLIGHT_HEX = null;
+let PLAYING = false;
+let PLAY_TIMER = null;
+
+// UI Filter State
+let CHAT_MODE = "live";
+let LOG_SCOPE = "frame";
+
+// Camera state
+const cam = { x: 91, y: 18, scale: 14, dragging: false, moved: false, lx: 0, ly: 0 };
+
+const canvas = document.getElementById("board");
+const ctx = canvas.getContext("2d");
+const sparkCanvas = document.getElementById("sparkline");
+const sctx = sparkCanvas.getContext("2d");
+
+function escHtml(s) {
+  return String(s ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function hexToWorld(gcol, grow) {
+  return [gcol + (grow % 2 === 0 ? 0.5 : 0), grow * 0.8660254];
+}
+
+function worldToScreen(wx, wy) {
+  return [
+    canvas.width / 2 + (wx - cam.x) * cam.scale,
+    canvas.height / 2 + (wy - cam.y) * cam.scale
+  ];
+}
+
+function screenToWorld(sx, sy) {
+  return [
+    (sx - canvas.width / 2) / cam.scale + cam.x,
+    (sy - canvas.height / 2) / cam.scale + cam.y
+  ];
+}
+
+function resizeCanvas() {
+  const r = canvas.parentElement.getBoundingClientRect();
+  canvas.width = Math.max(300, Math.floor(r.width * devicePixelRatio));
+  canvas.height = Math.max(200, Math.floor(r.height * devicePixelRatio));
+  const sr = sparkCanvas.parentElement.getBoundingClientRect();
+  sparkCanvas.width = Math.max(200, Math.floor(sr.width * devicePixelRatio));
+  sparkCanvas.height = Math.max(24, Math.floor(sr.height * devicePixelRatio));
+  renderBoard();
+  renderSparkline();
+}
+window.addEventListener("resize", resizeCanvas);
+
+function setCamPreset(preset) {
+  document.querySelectorAll(".cam-bar .btn").forEach(b => b.classList.remove("active"));
+  const w = canvas.width / devicePixelRatio;
+  if (preset === "frontier") {
+    document.getElementById("camFrontier").classList.add("active");
+    cam.x = 91; cam.y = 18; cam.scale = Math.max(10, w / 52) * devicePixelRatio;
+  } else if (preset === "libya") {
+    document.getElementById("camLibya").classList.add("active");
+    cam.x = 36; cam.y = 16; cam.scale = Math.max(8, w / 72) * devicePixelRatio;
+  } else if (preset === "egypt") {
+    document.getElementById("camEgypt").classList.add("active");
+    cam.x = 118; cam.y = 24; cam.scale = Math.max(7, w / 106) * devicePixelRatio;
+  } else {
+    document.getElementById("camFull").classList.add("active");
+    cam.x = 83; cam.y = 25; cam.scale = Math.max(4.5, w / 172) * devicePixelRatio;
+  }
+  renderBoard();
+}
+
+function panToHex(hexObj) {
+  if (!hexObj) return;
+  const [wx, wy] = hexToWorld(hexObj.gcol, hexObj.grow);
+  cam.x = wx;
+  cam.y = wy;
+  const minScale = 14 * devicePixelRatio;
+  if (cam.scale < minScale) cam.scale = minScale;
+  HIGHLIGHT_HEX = hexObj.idx;
+  SELECTED_HEX = hexObj.idx;
+  renderInspector();
+  renderBoard();
+}
+
+document.getElementById("camFrontier").onclick = () => setCamPreset("frontier");
+document.getElementById("camLibya").onclick = () => setCamPreset("libya");
+document.getElementById("camEgypt").onclick = () => setCamPreset("egypt");
+document.getElementById("camFull").onclick = () => setCamPreset("full");
+document.getElementById("btnZoomIn").onclick = () => {
+  cam.scale = Math.min(80 * devicePixelRatio, cam.scale * 1.28);
+  renderBoard();
+};
+document.getElementById("btnZoomOut").onclick = () => {
+  cam.scale = Math.max(3 * devicePixelRatio, cam.scale * 0.78);
+  renderBoard();
+};
+document.getElementById("btnClean").onclick = () => {
+  document.getElementById("studio").classList.toggle("clean-mode");
+  setTimeout(resizeCanvas, 30);
+};
+document.getElementById("inspClose").onclick = () => {
+  SELECTED_HEX = null;
+  HIGHLIGHT_HEX = null;
+  document.getElementById("inspector").classList.remove("open");
+  renderBoard();
+};
+
+// Map Pan, Zoom & Click-to-Inspect
+canvas.addEventListener("mousedown", e => {
+  cam.dragging = true; cam.moved = false; cam.lx = e.clientX; cam.ly = e.clientY;
+});
+window.addEventListener("mouseup", e => {
+  if (cam.dragging && !cam.moved && MAP) {
+    const rect = canvas.getBoundingClientRect();
+    if (e.clientX >= rect.left && e.clientX <= rect.right && e.clientY >= rect.top && e.clientY <= rect.bottom) {
+      const sx = (e.clientX - rect.left) * devicePixelRatio;
+      const sy = (e.clientY - rect.top) * devicePixelRatio;
+      const [wx, wy] = screenToWorld(sx, sy);
+      let best = null, bestD = 0.75;
+      for (const h of MAP.hexes) {
+        const [hx, hy] = hexToWorld(h.gcol, h.grow);
+        const d = Math.hypot(hx - wx, hy - wy);
+        if (d < bestD) { bestD = d; best = h; }
+      }
+      if (best) {
+        SELECTED_HEX = best.idx;
+        HIGHLIGHT_HEX = best.idx;
+        renderInspector();
+        renderBoard();
+      }
+    }
+  }
+  cam.dragging = false;
+});
+window.addEventListener("mousemove", e => {
+  if (!cam.dragging) return;
+  const dx = (e.clientX - cam.lx) * devicePixelRatio;
+  const dy = (e.clientY - cam.ly) * devicePixelRatio;
+  if (Math.hypot(dx, dy) > 4) cam.moved = true;
+  cam.lx = e.clientX; cam.ly = e.clientY;
+  cam.x -= dx / cam.scale; cam.y -= dy / cam.scale;
+  renderBoard();
+});
+canvas.addEventListener("wheel", e => {
+  e.preventDefault();
+  const factor = e.deltaY < 0 ? 1.15 : 0.87;
+  cam.scale = Math.min(80 * devicePixelRatio, Math.max(3 * devicePixelRatio, cam.scale * factor));
+  renderBoard();
+}, { passive: false });
+
+// Tab switching
+document.querySelectorAll(".tab-btn").forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    document.querySelectorAll(".tab-pane").forEach(p => p.classList.remove("active"));
+    btn.classList.add("active");
+    document.getElementById(`pane-${btn.dataset.tab}`).classList.add("active");
+  };
+});
+
+// Commander Mode & Filters
+document.querySelectorAll("#chatModeSeg button").forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll("#chatModeSeg button").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    CHAT_MODE = btn.dataset.mode;
+    const showFilters = CHAT_MODE === "all";
+    document.getElementById("chatSideFilter").style.display = showFilters ? "" : "none";
+    document.getElementById("chatRoleFilter").style.display = showFilters ? "" : "none";
+    document.getElementById("chatSearch").style.display = showFilters ? "" : "none";
+    renderChatterPanel();
+  };
+});
+document.getElementById("chatSideFilter").onchange = renderChatterPanel;
+document.getElementById("chatRoleFilter").onchange = renderChatterPanel;
+document.getElementById("chatSearch").oninput = renderChatterPanel;
+
+// Logs Scope & Filters
+document.querySelectorAll("#logScopeSeg button").forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll("#logScopeSeg button").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    LOG_SCOPE = btn.dataset.scope;
+    renderEventsPanel();
+  };
+});
+document.getElementById("logCatFilter").onchange = renderEventsPanel;
+document.getElementById("logSearch").oninput = renderEventsPanel;
+
+// VP Timeline Sparkline Click
+document.getElementById("sparkRow").onclick = e => {
+  if (!FRAMES.length) return;
+  const r = sparkCanvas.getBoundingClientRect();
+  const frac = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
+  if (PLAYING) togglePlay();
+  setFrame(Math.round(frac * (FRAMES.length - 1)));
+};
+
+function drawHex(sx, sy, r, fill, strokeColor, lineWidth) {
+  ctx.beginPath();
+  for (let i = 0; i < 6; i++) {
+    const a = (Math.PI / 180) * (60 * i - 30);
+    const px = sx + r * Math.cos(a);
+    const py = sy + r * Math.sin(a);
+    if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+  }
+  ctx.closePath();
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  if (strokeColor) {
+    ctx.strokeStyle = strokeColor;
+    ctx.lineWidth = lineWidth || 0.7;
+    ctx.stroke();
+  }
+}
+
+function renderBoard() {
+  if (!MAP) return;
+  ctx.fillStyle = "#1d3850";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  const hexR = cam.scale * 0.58;
+
+  // 1. Hex terrain
+  for (const h of MAP.hexes) {
+    const [wx, wy] = hexToWorld(h.gcol, h.grow);
+    const [sx, sy] = worldToScreen(wx, wy);
+    if (sx < -hexR * 2 || sx > canvas.width + hexR * 2 || sy < -hexR * 2 || sy > canvas.height + hexR * 2) continue;
+    drawHex(sx, sy, hexR, TERRAIN_COLOR[h.terrain] || "#d4c198", hexR > 7 ? "rgba(40,34,24,0.16)" : null, 0.7);
+  }
+
+  // 2. Roads, tracks, rails, escarpments
+  for (const e of MAP.edges) {
+    const ha = HEX_BY_IDX.get(e.a);
+    const hb = HEX_BY_IDX.get(e.b);
+    if (!ha || !hb) continue;
+    const [ax, ay] = worldToScreen(...hexToWorld(ha.gcol, ha.grow));
+    const [bx, by] = worldToScreen(...hexToWorld(hb.gcol, hb.grow));
+    if (Math.max(ax, bx) < 0 || Math.min(ax, bx) > canvas.width || Math.max(ay, by) < 0 || Math.min(ay, by) > canvas.height) continue;
+
+    ctx.beginPath();
+    ctx.moveTo(ax, ay); ctx.lineTo(bx, by);
+    if (e.kind === "road") {
+      ctx.strokeStyle = "#8a2b1c"; ctx.lineWidth = Math.max(1.3, cam.scale * 0.13); ctx.setLineDash([]);
+    } else if (e.kind === "rail") {
+      ctx.strokeStyle = "#2b2b2b"; ctx.lineWidth = Math.max(1.2, cam.scale * 0.11); ctx.setLineDash([4, 3]);
+    } else if (e.kind === "track") {
+      ctx.strokeStyle = "rgba(95,70,40,0.55)"; ctx.lineWidth = Math.max(0.8, cam.scale * 0.06); ctx.setLineDash([2, 3]);
+    } else {
+      ctx.strokeStyle = "#4d351d"; ctx.lineWidth = Math.max(1.5, cam.scale * 0.14); ctx.setLineDash([]);
+    }
+    ctx.stroke();
+  }
+  ctx.setLineDash([]);
+
+  const frame = FRAMES[CUR_IDX];
+
+  // 2b. Highlight live VP city occupation rings (§64.73)
+  if (frame && MAP.vp_places) {
+    for (const [idx, _name, axVp, cwVp] of MAP.vp_places) {
+      const h = HEX_BY_IDX.get(idx);
+      if (!h) continue;
+      const [sx, sy] = worldToScreen(...hexToWorld(h.gcol, h.grow));
+      if (sx < -40 || sx > canvas.width + 40 || sy < -40 || sy > canvas.height + 40) continue;
+      let axOcc = false, cwOcc = false;
+      for (const u of frame.units) {
+        if (u.hex === idx && !u.is_hq && !u.is_commander && !u.is_blockship && u.cur_toe > 0 && u.supply_status === "InSupply") {
+          if (u.side === "axis") axOcc = true; else cwOcc = true;
+        }
+      }
+      ctx.beginPath();
+      ctx.arc(sx, sy, Math.max(6, hexR * 1.05), 0, Math.PI * 2);
+      if (axOcc && !cwOcc) {
+        ctx.strokeStyle = "rgba(231, 109, 83, 0.95)";
+        ctx.lineWidth = 2.4 * devicePixelRatio;
+        ctx.setLineDash([]);
+      } else if (cwOcc && !axOcc) {
+        ctx.strokeStyle = "rgba(79, 179, 232, 0.95)";
+        ctx.lineWidth = 2.4 * devicePixelRatio;
+        ctx.setLineDash([]);
+      } else {
+        ctx.strokeStyle = "rgba(235, 185, 91, 0.65)";
+        ctx.lineWidth = 1.6 * devicePixelRatio;
+        ctx.setLineDash([4, 3]);
+      }
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+  }
+
+  // 3. Named Cities & Ports
+  ctx.font = `700 ${Math.max(10, Math.min(14, cam.scale * 0.55))}px Inter, sans-serif`;
+  ctx.textAlign = "center";
+  for (const [idx, name, port] of MAP.places) {
+    const h = HEX_BY_IDX.get(idx);
+    if (!h) continue;
+    const [sx, sy] = worldToScreen(...hexToWorld(h.gcol, h.grow));
+    if (sx < -50 || sx > canvas.width + 50 || sy < -20 || sy > canvas.height + 20) continue;
+    const vp = VP_BY_IDX.get(idx);
+    ctx.fillStyle = vp ? "#ffd25a" : (port ? "#f6d379" : "#2e2418");
+    ctx.beginPath();
+    ctx.arc(sx, sy, Math.max(2.5, cam.scale * 0.16), 0, Math.PI * 2);
+    ctx.fill();
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = "rgba(15,18,22,0.88)";
+    const lbl = vp ? `${name} ★` : name;
+    ctx.strokeText(lbl, sx, sy - hexR * 0.78);
+    ctx.fillStyle = vp ? "#ffe28a" : (port ? "#ffdf85" : "#f4eedc");
+    ctx.fillText(lbl, sx, sy - hexR * 0.78);
+  }
+
+  if (!frame) return;
+
+  // 4. Supply Dumps
+  for (const d of frame.dumps) {
+    const h = HEX_BY_IDX.get(d.hex);
+    if (!h) continue;
+    const [sx, sy] = worldToScreen(...hexToWorld(h.gcol, h.grow));
+    const s = Math.max(4, cam.scale * 0.25);
+    ctx.save();
+    ctx.translate(sx + s * 1.1, sy + s * 0.9);
+    ctx.rotate(Math.PI / 4);
+    ctx.fillStyle = d.side === "axis" ? "#d9773b" : "#3fa7d6";
+    ctx.strokeStyle = d.is_major ? "#ffd25a" : "#111";
+    ctx.lineWidth = d.is_major ? 2.0 : 1.2;
+    ctx.fillRect(-s * 0.6, -s * 0.6, s * 1.2, s * 1.2);
+    ctx.strokeRect(-s * 0.6, -s * 0.6, s * 1.2, s * 1.2);
+    ctx.restore();
+  }
+
+  // 5. Frame Events FX
+  for (const ev of frame.frame_events) {
+    const fh = ev.from_hex ? HEX_BY_ID.get(ev.from_hex) : null;
+    const th = ev.to_hex ? HEX_BY_ID.get(ev.to_hex) : null;
+    if (ev.category === "air" && fh && th) {
+      const [ax, ay] = worldToScreen(...hexToWorld(fh.gcol, fh.grow));
+      const [bx, by] = worldToScreen(...hexToWorld(th.gcol, th.grow));
+      ctx.beginPath();
+      ctx.moveTo(ax, ay);
+      ctx.quadraticCurveTo((ax + bx) / 2, Math.min(ay, by) - 45 * devicePixelRatio, bx, by);
+      ctx.strokeStyle = ev.side === "axis" ? "rgba(255,130,85,0.85)" : "rgba(95,210,255,0.85)";
+      ctx.lineWidth = 2.2 * devicePixelRatio;
+      ctx.setLineDash([6, 4]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+    if (ev.category === "combat" && th) {
+      const [bx, by] = worldToScreen(...hexToWorld(th.gcol, th.grow));
+      const rad = Math.max(10, cam.scale * 0.75);
+      const grad = ctx.createRadialGradient(bx, by, 2, bx, by, rad);
+      grad.addColorStop(0, "rgba(255,230,110,0.92)");
+      grad.addColorStop(0.55, "rgba(240,85,45,0.55)");
+      grad.addColorStop(1, "rgba(240,85,45,0)");
+      ctx.fillStyle = grad;
+      ctx.beginPath(); ctx.arc(bx, by, rad, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+
+  // 6. Movement trails
+  for (const u of frame.units) {
+    const prevHex = PREV_UNITS.get(u.uid);
+    if (prevHex !== undefined && prevHex !== u.hex) {
+      const ha = HEX_BY_IDX.get(prevHex);
+      const hb = HEX_BY_IDX.get(u.hex);
+      if (ha && hb) {
+        const [ax, ay] = worldToScreen(...hexToWorld(ha.gcol, ha.grow));
+        const [bx, by] = worldToScreen(...hexToWorld(hb.gcol, hb.grow));
+        ctx.beginPath();
+        ctx.moveTo(ax, ay); ctx.lineTo(bx, by);
+        ctx.strokeStyle = u.side === "axis" ? "rgba(231,109,83,0.52)" : "rgba(79,179,232,0.52)";
+        ctx.lineWidth = 1.6 * devicePixelRatio;
+        ctx.stroke();
+      }
+    }
+  }
+
+  // 7. NATO Counters (grouped by hex + side)
+  const stacks = new Map();
+  for (const u of frame.units) {
+    const key = `${u.hex}:${u.side}`;
+    if (!stacks.has(key)) stacks.set(key, []);
+    stacks.get(key).push(u);
+  }
+  const box = Math.max(10, Math.min(24 * devicePixelRatio, cam.scale * 0.78));
+  for (const list of stacks.values()) {
+    const lead = list.find(u => u.is_commander) || list.find(u => u.is_armor) || list[0];
+    const h = HEX_BY_IDX.get(lead.hex);
+    if (!h) continue;
+    const [sx, sy] = worldToScreen(...hexToWorld(h.gcol, h.grow));
+    if (sx < -30 || sx > canvas.width + 30 || sy < -30 || sy > canvas.height + 30) continue;
+
+    if (list.length > 1) {
+      ctx.fillStyle = "rgba(0,0,0,0.45)";
+      ctx.fillRect(sx - box / 2 + 3, sy - box / 2 + 3, box, box);
+    }
+
+    const fill = lead.nation === "de" ? "#58626c" : (lead.side === "axis" ? "#b85038" : "#2e7fa8");
+    ctx.fillStyle = fill;
+    ctx.strokeStyle = lead.is_commander ? "#ffd25a" : (lead.engaged ? "#ff4040" : "#111");
+    ctx.lineWidth = lead.is_commander ? 2.4 : 1.4;
+    ctx.fillRect(sx - box / 2, sy - box / 2, box, box);
+    ctx.strokeRect(sx - box / 2, sy - box / 2, box, box);
+
+    ctx.strokeStyle = "#f7f3e8";
+    ctx.lineWidth = 1.1;
+    if (lead.is_commander) {
+      ctx.fillStyle = "#ffd25a";
+      ctx.font = `800 ${Math.floor(box * 0.62)}px sans-serif`;
+      ctx.fillText("★", sx, sy + box * 0.22);
+    } else if (lead.is_blockship) {
+      ctx.fillStyle = "#ffe28a";
+      ctx.font = `800 ${Math.floor(box * 0.52)}px sans-serif`;
+      ctx.fillText("⚓", sx, sy + box * 0.2);
+    } else if (lead.is_armor) {
+      ctx.beginPath();
+      ctx.ellipse(sx, sy, box * 0.28, box * 0.16, 0, 0, Math.PI * 2);
+      ctx.stroke();
+    } else if (lead.is_artillery) {
+      ctx.beginPath();
+      ctx.arc(sx, sy, box * 0.13, 0, Math.PI * 2);
+      ctx.fillStyle = "#f7f3e8"; ctx.fill();
+    } else {
+      ctx.beginPath();
+      ctx.moveTo(sx - box * 0.28, sy - box * 0.2); ctx.lineTo(sx + box * 0.28, sy + box * 0.2);
+      ctx.moveTo(sx + box * 0.28, sy - box * 0.2); ctx.lineTo(sx - box * 0.28, sy + box * 0.2);
+      ctx.stroke();
+    }
+
+    if (list.length > 1 && box > 13) {
+      ctx.fillStyle = "#11151a";
+      ctx.fillRect(sx + box * 0.12, sy - box * 0.56, box * 0.54, box * 0.36);
+      ctx.fillStyle = "#f8e39e";
+      ctx.font = `800 ${Math.max(8, Math.floor(box * 0.30))}px monospace`;
+      ctx.fillText(String(list.length), sx + box * 0.39, sy - box * 0.27);
+    }
+  }
+
+  // 8. Selected / Highlighted Hex Outline
+  if (HIGHLIGHT_HEX !== null) {
+    const sh = HEX_BY_IDX.get(HIGHLIGHT_HEX);
+    if (sh) {
+      const [sx, sy] = worldToScreen(...hexToWorld(sh.gcol, sh.grow));
+      drawHex(sx, sy, hexR * 1.15, null, "#ffe169", 2.8 * devicePixelRatio);
+    }
+  }
+}
+
+function renderSparkline() {
+  if (!FRAMES.length) return;
+  const w = sparkCanvas.width;
+  const h = sparkCanvas.height;
+  sctx.clearRect(0, 0, w, h);
+
+  let maxVp = 100;
+  let rommelIdx = -1;
+  for (let i = 0; i < FRAMES.length; i++) {
+    const v = FRAMES[i].victory;
+    if (v.axis_vp > maxVp) maxVp = v.axis_vp;
+    if (v.cw_vp > maxVp) maxVp = v.cw_vp;
+    if (rommelIdx < 0 && FRAMES[i].rommel_on_map) rommelIdx = i;
+  }
+  const padY = 4 * devicePixelRatio;
+  const plotH = h - padY * 2;
+  const xAt = i => (i / Math.max(1, FRAMES.length - 1)) * w;
+  const yAt = val => h - padY - (val / maxVp) * plotH;
+
+  // Rommel arrival marker
+  if (rommelIdx >= 0) {
+    const rx = xAt(rommelIdx);
+    sctx.strokeStyle = "rgba(235, 185, 91, 0.45)";
+    sctx.lineWidth = 1.5 * devicePixelRatio;
+    sctx.setLineDash([3, 3]);
+    sctx.beginPath(); sctx.moveTo(rx, 0); sctx.lineTo(rx, h); sctx.stroke();
+    sctx.setLineDash([]);
+  }
+
+  // Axis VP line
+  sctx.strokeStyle = "#e76d53";
+  sctx.lineWidth = 1.8 * devicePixelRatio;
+  sctx.beginPath();
+  FRAMES.forEach((f, i) => {
+    const x = xAt(i), y = yAt(f.victory.axis_vp);
+    if (i === 0) sctx.moveTo(x, y); else sctx.lineTo(x, y);
+  });
+  sctx.stroke();
+
+  // CW VP line
+  sctx.strokeStyle = "#4fb3e8";
+  sctx.lineWidth = 1.8 * devicePixelRatio;
+  sctx.beginPath();
+  FRAMES.forEach((f, i) => {
+    const x = xAt(i), y = yAt(f.victory.cw_vp);
+    if (i === 0) sctx.moveTo(x, y); else sctx.lineTo(x, y);
+  });
+  sctx.stroke();
+
+  // Playhead
+  const px = xAt(CUR_IDX);
+  sctx.strokeStyle = "#ffffff";
+  sctx.lineWidth = 2 * devicePixelRatio;
+  sctx.beginPath(); sctx.moveTo(px, 0); sctx.lineTo(px, h); sctx.stroke();
+}
+
+function renderInspector() {
+  const box = document.getElementById("inspector");
+  if (SELECTED_HEX === null || !FRAMES[CUR_IDX]) {
+    box.classList.remove("open");
+    return;
+  }
+  const h = HEX_BY_IDX.get(SELECTED_HEX);
+  if (!h) { box.classList.remove("open"); return; }
+  const f = FRAMES[CUR_IDX];
+  const vp = VP_BY_IDX.get(h.idx);
+  const dumps = f.dumps.filter(d => d.hex === h.idx);
+  const units = f.units.filter(u => u.hex === h.idx);
+
+  document.getElementById("inspTitle").textContent =
+    `${h.id}${h.place ? " · " + h.place : ""}${vp ? ` (VP: Ax ${vp[2]} / CW ${vp[3]})` : ""}`;
+
+  let html = `<div class="insp-meta">
+    <span class="insp-tag">${escHtml(h.terrain)}</span>
+    ${h.settlement && h.settlement !== h.terrain ? `<span class="insp-tag">${escHtml(h.settlement)}</span>` : ""}
+    ${h.port ? `<span class="insp-tag" style="color:var(--gold)">Port</span>` : ""}
+    ${h.coastal ? `<span class="insp-tag">Coastal</span>` : ""}
+    <span class="insp-tag">${units.length} counters</span>
+  </div>`;
+
+  for (const d of dumps) {
+    html += `<div class="insp-dump">
+      <b>${escHtml(d.name)}</b> (${d.side.toUpperCase()}${d.is_major ? " · Major Depot" : ""})<br/>
+      Fuel: <b>${d.fuel.toLocaleString()}</b> · Water: <b>${d.water.toLocaleString()}</b> · Ammo: <b>${d.ammo.toLocaleString()}</b> · Stores: <b>${d.stores.toLocaleString()}</b>
+    </div>`;
+  }
+
+  if (units.length) {
+    for (const u of units) {
+      const roles = [
+        u.is_commander ? "★Cmdr" : "",
+        u.is_blockship ? "⚓Blockship" : "",
+        u.is_hq ? "HQ" : "",
+        u.is_armor ? "Armor" : "",
+        u.is_artillery ? "Arty" : ""
+      ].filter(Boolean).join(" ");
+      html += `<div class="insp-unit ${u.side}">
+        <div>
+          <b>${escHtml(u.abbrev)}</b> <span style="color:var(--muted)">(${escHtml(u.nation.toUpperCase())}${roles ? " · " + roles : ""})</span>
+          <div style="font-size:10px;color:#aeb7c4;">${escHtml(u.name)}</div>
+        </div>
+        <div style="text-align:right;white-space:nowrap;">
+          <div>TOE <b>${u.cur_toe}/${u.max_toe}</b>${u.broken_toe ? ` <span style="color:var(--warn)">(${u.broken_toe} brk)</span>` : ""} · Coh <b>${u.cohesion}</b></div>
+          <span class="sup-badge sup-${u.supply_status}">${u.supply_status}${u.engaged ? " · ET" : ""}</span>
+        </div>
+      </div>`;
+    }
+  } else if (!dumps.length) {
+    html += `<div style="color:var(--muted);font-size:11px;">No live units or supply dumps in this hex on GT ${f.game_turn}.${f.opstage}.</div>`;
+  }
+
+  document.getElementById("inspBody").innerHTML = html;
+  box.classList.add("open");
+}
+
+function renderChatterPanel() {
+  const f = FRAMES[CUR_IDX];
+  if (!f) return;
+  const listEl = document.getElementById("playersList");
+  const noteEl = document.getElementById("chatCountNote");
+
+  if (CHAT_MODE === "live") {
+    const axisCards = f.chatter_summaries.filter(p => p.side === "axis");
+    const cwCards = f.chatter_summaries.filter(p => p.side === "cw");
+    noteEl.innerHTML = `<span>Synchronized 10-Player Command State · GT ${f.game_turn} OpStage ${f.opstage}</span><span>${f.frame_chatter.length} spoke now</span>`;
+    const cardHtml = p => {
+      const spoke = p.last_turn === f.game_turn && p.last_opstage === f.opstage;
+      const tps = p.avg_tok_per_sec > 0 ? ` · ${p.avg_tok_per_sec.toFixed(0)} t/s` : "";
+      return `
+        <div class="p-card ${p.side} ${spoke ? "spoke-now" : ""}">
+          <div class="p-top">
+            <span class="p-role">${escHtml(p.role_short)}</span>
+            <span class="p-dir" title="${escHtml(p.latest_directive)}">${escHtml(p.latest_directive)}</span>
+          </div>
+          <div class="p-persona">${escHtml(p.persona)} · T${p.last_turn}.${p.last_opstage}${tps}</div>
+          <div class="p-hl">${escHtml(p.latest_headline)}</div>
+          <div class="p-sum">${escHtml(p.latest_summary)}</div>
+        </div>`;
+    };
+    listEl.innerHTML = `
+      <div class="side-divider axis">Axis High Command (5 LLM Players)</div>
+      ${axisCards.map(cardHtml).join("")}
+      <div class="side-divider cw">Commonwealth High Command (5 LLM Players)</div>
+      ${cwCards.map(cardHtml).join("")}
+    `;
+  } else {
+    const sideF = document.getElementById("chatSideFilter").value;
+    const roleF = document.getElementById("chatRoleFilter").value;
+    const q = document.getElementById("chatSearch").value.trim().toLowerCase();
+    const matches = ALL_CHATTER.filter(m => {
+      if (sideF !== "all" && m.side !== sideF) return false;
+      if (roleF !== "all" && m.role !== roleF) return false;
+      if (q && !(
+        (m.summary || "").toLowerCase().includes(q) ||
+        (m.headline || "").toLowerCase().includes(q) ||
+        (m.directive_json || "").toLowerCase().includes(q) ||
+        (m.persona || "").toLowerCase().includes(q)
+      )) return false;
+      return true;
+    });
+    const shown = matches.slice(0, 250);
+    noteEl.innerHTML = `<span>Showing ${shown.length} of ${matches.length} matching dispatches (click any card to jump map)</span>`;
+    listEl.innerHTML = shown.map(m => `
+      <div class="p-card ${m.side} clickable" data-fidx="${m._frame_idx}">
+        <div class="p-top">
+          <span class="p-role">GT ${m.turn}.${m.opstage} · ${m.side.toUpperCase()} ${escHtml(m.role)}</span>
+          <span class="p-dir">${escHtml(m.directive_json)}</span>
+        </div>
+        <div class="p-persona">${escHtml(m.persona)} · ${m.tokens} tok · ${m.tok_per_sec.toFixed(0)} t/s</div>
+        <div class="p-hl">${escHtml(m.headline)}</div>
+        <div class="p-sum">${escHtml(m.summary)}</div>
+      </div>
+    `).join("") || `<div class="ev-item">No commander dispatches matched your filter.</div>`;
+
+    listEl.querySelectorAll(".p-card.clickable").forEach(el => {
+      el.onclick = () => {
+        if (PLAYING) togglePlay();
+        setFrame(parseInt(el.dataset.fidx, 10));
+      };
+    });
+  }
+}
+
+function renderEventsPanel() {
+  const f = FRAMES[CUR_IDX];
+  if (!f) return;
+  const cat = document.getElementById("logCatFilter").value;
+  const q = document.getElementById("logSearch").value.trim().toLowerCase();
+  const src = LOG_SCOPE === "frame"
+    ? f.frame_events.map(e => ({ ...e, _frame_idx: CUR_IDX })).slice().reverse()
+    : ALL_EVENTS;
+
+  const filtered = src.filter(e => {
+    if (cat !== "all" && e.category !== cat) return false;
+    if (q && !(e.summary || "").toLowerCase().includes(q) && !(e.to_hex || "").toLowerCase().includes(q)) return false;
+    return true;
+  });
+
+  const shown = filtered.slice(0, 350);
+  document.getElementById("logCountText").textContent =
+    LOG_SCOPE === "frame"
+      ? `GT ${f.game_turn}.${f.opstage}: ${filtered.length} events`
+      : `Showing ${shown.length} of ${filtered.length} campaign events (click to jump & pan)`;
+
+  const listEl = document.getElementById("eventsList");
+  listEl.innerHTML = shown.map(e => {
+    const hexId = e.to_hex || e.from_hex || "";
+    return `<div class="ev-item ${e.category}" data-fidx="${e._frame_idx}" data-hex="${escHtml(hexId)}">
+      <span class="ev-tag">GT ${e.turn}.${e.opstage}</span>${escHtml(e.summary)}${hexId ? `<span class="ev-hex">${escHtml(hexId)}</span>` : ""}
+    </div>`;
+  }).join("") || `<div class="ev-item">No matching SPI events.</div>`;
+
+  listEl.querySelectorAll(".ev-item[data-fidx]").forEach(el => {
+    el.onclick = () => {
+      if (PLAYING) togglePlay();
+      const idx = parseInt(el.dataset.fidx, 10);
+      if (!Number.isNaN(idx)) setFrame(idx);
+      const hid = el.dataset.hex;
+      if (hid && HEX_BY_ID.has(hid)) panToHex(HEX_BY_ID.get(hid));
+    };
+  });
+}
+
+function renderAuditPanel() {
+  if (!CURRENT_META || !FRAMES.length) return;
+  const m = CURRENT_META;
+  const fN = FRAMES[FRAMES.length - 1];
+  const al = fN.axis_log;
+  const cl = fN.cw_log;
+  const convTot = al.convoy_tons_delivered + al.convoy_tons_sunk;
+  const sinkPct = convTot > 0 ? (100 * al.convoy_tons_sunk / convTot).toFixed(1) : "0.0";
+  const maltaUsed = (al.malta_level_turns_used || [0,0,0,0]).join(" / ");
+
+  document.getElementById("auditPane").innerHTML = `
+    <div class="audit-card">
+      <h3>Final Campaign Scorecard (${escHtml(m.run_id)})</h3>
+      <div class="stat-grid">
+        <div class="stat-box"><div class="lbl">§64.76 Outcome</div><div class="val" style="color:var(--gold);">${escHtml(m.final_victory.level)}</div></div>
+        <div class="stat-box"><div class="lbl">Final VP (Ratio)</div><div class="val">Ax ${m.final_victory.axis_vp} · CW ${m.final_victory.cw_vp} (${m.final_victory.ratio.toFixed(2)}:1)</div></div>
+        <div class="stat-box"><div class="lbl">10-LLM Structured JSON</div><div class="val" style="color:var(--green);">${m.total_llm_calls} / ${ALL_CHATTER.length} (${(100 * m.total_llm_calls / Math.max(1, ALL_CHATTER.length)).toFixed(1)}%)</div></div>
+        <div class="stat-box"><div class="lbl">GPU Throughput</div><div class="val">${m.avg_tok_per_sec.toFixed(1)} tok/s · ${m.elapsed_secs}s</div></div>
+        <div class="stat-box"><div class="lbl">POWs Held (§15.89)</div><div class="val">Ax ${al.prisoners_held} · CW ${cl.prisoners_held}</div></div>
+        <div class="stat-box"><div class="lbl">Wrecks Recovered (§22.44)</div><div class="val">Ax ${al.tanks_recovered} · CW ${cl.tanks_recovered}</div></div>
+        <div class="stat-box"><div class="lbl">Axis Sea Convoys (§55–56)</div><div class="val">${(al.convoy_tons_delivered/1000).toFixed(0)}kt deliv · ${sinkPct}% sunk</div></div>
+        <div class="stat-box"><div class="lbl">Malta Caps [∞,25,12,12]</div><div class="val">[${maltaUsed}]</div></div>
+        <div class="stat-box"><div class="lbl">Pasta Rule (§52.6)</div><div class="val">${(al.pasta_water_milli/1000).toFixed(0)}w · ${al.pasta_shortages} sh</div></div>
+        <div class="stat-box"><div class="lbl">Air Sorties / Kills</div><div class="val">${al.air_sorties + cl.air_sorties} sort · ${al.air_kills + cl.air_kills} kills</div></div>
+      </div>
+    </div>
+
+    <div class="audit-card">
+      <h3>Automated Startup Authenticity Checks</h3>
+      <ul class="check-list">
+        ${(m.authenticity_checks || []).map(c => `<li>${escHtml(c)}</li>`).join("")}
+      </ul>
+    </div>
+
+    <div class="audit-card">
+      <h3>Official SPI Sept 1979 Errata Applied</h3>
+      <ul class="errata-list">
+        ${(m.errata_applied || []).map(e => `<li>${escHtml(e)}</li>`).join("")}
+      </ul>
+    </div>
+
+    <div class="audit-card">
+      <h3>Candid Red-Team Scope Disclosure</h3>
+      <ul class="disc-list">
+        <li><b>Core SPI tables verified live:</b> OA weapon lookup (503/504 = 99.8%), Barrage (§12), Anti-Armour + <code>armour_protection</code> (§14), Close Assault + E-008 + Assault Size Shifts + Cohesion Morale + 2d6 Sums (§15/§17), Initiative + Rommel R-135 (§7), Malta budgets <code>[∞, 25, 12, 12]</code> (§44), Rainstorm grounding (§29.51), Fuel/Water Evaporation GT 1–46 CW 9% (§49.3), Secret Well Depletion &amp; Pasta §52.6, San Giorgio R-027/R-151, Physical VP occupation (§64.73), and bit-exact seeded determinism.</li>
+        <li><b>Operational abstractions:</b> Trucks run via side-level <code>TruckPool</code> (using <code>truck-characteristics.json</code>) rather than on-map truck counters; no RN coastal bombardment or Italy→Libya shipping turn lag; airfields abstract individual SGSU counters &amp; landing accidents; OpStages run sequentially without ZOCs, overstacking barrage shifts, or reaction movement.</li>
+        <li>Read the complete case-by-case report &amp; forensic audit in <a href="https://github.com/elstongun/campaign/blob/main/FAITHFULNESS.md" target="_blank" rel="noopener">FAITHFULNESS.md on GitHub →</a></li>
+      </ul>
+    </div>
+  `;
+}
+
+function renderFrameUI() {
+  const f = FRAMES[CUR_IDX];
+  if (!f) return;
+
+  PREV_UNITS.clear();
+  if (CUR_IDX > 0) {
+    for (const u of FRAMES[CUR_IDX - 1].units) PREV_UNITS.set(u.uid, u.hex);
+  }
+
+  document.getElementById("turnBadge").textContent = `GT ${f.game_turn}/${f.max_turn} · Op ${f.opstage} · ${f.date_label}`;
+  document.getElementById("weatherBadge").textContent = `${f.season.toUpperCase()} · ${f.weather}`;
+  document.getElementById("initBadge").textContent = `Init: ${f.initiative === "axis" ? "Axis" : "CW"} (Ax ${f.axis_init_rating} vs CW ${f.cw_init_rating})`;
+  document.getElementById("llmBadge").textContent = f.telemetry.heuristic_only
+    ? "Pure-Rust Heuristic"
+    : `${f.telemetry.model_name} · ${f.telemetry.avg_tok_per_sec.toFixed(1)} tok/s`;
+  document.getElementById("rommelTag").textContent = f.rommel_on_map ? "· ★ ROMMEL ON MAP" : "";
+
+  const axUnits = f.units.filter(u => u.side === "axis").length;
+  const cwUnits = f.units.filter(u => u.side === "cw").length;
+  const convTot = f.axis_log.convoy_tons_delivered + f.axis_log.convoy_tons_sunk;
+  const sinkPct = convTot > 0 ? (100 * f.axis_log.convoy_tons_sunk / convTot).toFixed(0) : "0";
+
+  document.getElementById("axisHud").innerHTML = `
+    <div class="kv"><span>Units</span><b>${axUnits}</b></div>
+    <div class="kv"><span>Convoy</span><b>${(f.axis_log.convoy_tons_delivered/1000).toFixed(0)}kt (${sinkPct}% sunk)</b></div>
+    <div class="kv"><span>Air Ready</span><b>${f.axis_ready_planes}</b></div>
+    <div class="kv"><span>Evap</span><b>-${(f.axis_log.fuel_evaporated_milli/1000).toFixed(0)}f</b></div>
+    <div class="kv"><span>Pasta §52.6</span><b>${(f.axis_log.pasta_water_milli/1000).toFixed(0)}w (${f.axis_log.pasta_shortages})</b></div>
+    <div class="kv"><span>POW / Rec</span><b>${f.axis_log.prisoners_held} / ${f.axis_log.tanks_recovered}</b></div>
+  `;
+
+  document.getElementById("cwHud").innerHTML = `
+    <div class="kv"><span>Units</span><b>${cwUnits}</b></div>
+    <div class="kv"><span>RN Fleet</span><b>${f.cw_active_ships} ships</b></div>
+    <div class="kv"><span>Air Ready</span><b>${f.cw_ready_planes}</b></div>
+    <div class="kv"><span>Evap</span><b>-${(f.cw_log.fuel_evaporated_milli/1000).toFixed(0)}f</b></div>
+    <div class="kv"><span>Air Kills</span><b>${f.cw_log.air_kills}</b></div>
+    <div class="kv"><span>POW / Rec</span><b>${f.cw_log.prisoners_held} / ${f.cw_log.tanks_recovered}</b></div>
+  `;
+
+  document.getElementById("vpHud").innerHTML = `
+    <span style="color:var(--axis)">Axis ${f.victory.axis_vp}</span> · <span style="color:var(--cw)">CW ${f.victory.cw_vp}</span>
+    <div style="font-size:10px;color:var(--gold);margin-top:2px;">${escHtml(f.victory.level)} (${f.victory.ratio.toFixed(2)}:1)</div>
+  `;
+
+  document.getElementById("scrubber").value = CUR_IDX;
+  document.getElementById("frameReadout").textContent = `Frame ${CUR_IDX + 1} / ${FRAMES.length}`;
+
+  if (CHAT_MODE === "live") renderChatterPanel();
+  if (LOG_SCOPE === "frame") renderEventsPanel();
+  if (SELECTED_HEX !== null) renderInspector();
+  renderBoard();
+  renderSparkline();
+}
+
+function setFrame(idx) {
+  if (!FRAMES.length) return;
+  CUR_IDX = Math.max(0, Math.min(FRAMES.length - 1, idx));
+  renderFrameUI();
+}
+
+function togglePlay() {
+  PLAYING = !PLAYING;
+  document.getElementById("btnPlay").textContent = PLAYING ? "❚❚ Pause" : "▶ Play";
+  if (PLAY_TIMER) clearInterval(PLAY_TIMER);
+  if (PLAYING) {
+    const ms = parseInt(document.getElementById("speedSel").value, 10);
+    PLAY_TIMER = setInterval(() => {
+      if (CUR_IDX + 1 >= FRAMES.length) togglePlay();
+      else setFrame(CUR_IDX + 1);
+    }, ms);
+  }
+}
+
+document.getElementById("btnPlay").onclick = togglePlay;
+document.getElementById("btnStepBack").onclick = () => { if (PLAYING) togglePlay(); setFrame(CUR_IDX - 1); };
+document.getElementById("btnStepFwd").onclick = () => { if (PLAYING) togglePlay(); setFrame(CUR_IDX + 1); };
+document.getElementById("speedSel").onchange = () => { if (PLAYING) { togglePlay(); togglePlay(); } };
+document.getElementById("scrubber").oninput = e => {
+  if (PLAYING) togglePlay();
+  setFrame(parseInt(e.target.value, 10));
+};
+
+window.addEventListener("keydown", e => {
+  if (e.target.tagName === "INPUT" || e.target.tagName === "SELECT") return;
+  if (e.code === "Space") { e.preventDefault(); togglePlay(); }
+  else if (e.code === "ArrowRight") setFrame(CUR_IDX + 1);
+  else if (e.code === "ArrowLeft") setFrame(CUR_IDX - 1);
+  else if (e.key === "h" || e.key === "H") {
+    document.getElementById("studio").classList.toggle("clean-mode");
+    setTimeout(resizeCanvas, 30);
+  }
+});
+
+// Hydrate compact cna-compact-v1 payload (from static Vercel /data/) into full FRAMES
+function hydrateReplay(data) {
+  if (data.format !== "cna-compact-v1") {
+    return data.frames;
+  }
+  const ucat = data.unit_catalog;
+  const dcat = data.dump_catalog;
+  // Reconstruct rolling 10-commander summaries cleanly from initial_summaries + frame_chatter
+  const running = new Map();
+  const order = [];
+  for (const s of (data.initial_summaries || [])) {
+    running.set(s.key, { ...s, recent_notes: [] });
+    order.push(s.key);
+  }
+
+  return data.frames.map(f => {
+    for (const m of f.frame_chatter) {
+      const sideKey = m.side === "axis" ? "Axis" : "Cw";
+      const key = `${sideKey}:${m.role}`;
+      const cur = running.get(key);
+      if (cur) {
+        cur.latest_headline = m.headline;
+        cur.latest_summary = m.summary;
+        cur.latest_directive = m.directive_json;
+        cur.last_turn = m.turn;
+        cur.last_opstage = m.opstage;
+        cur.total_calls += 1;
+        if (m.used_llm) {
+          cur.llm_calls += 1;
+          cur.avg_tok_per_sec = cur.avg_tok_per_sec === 0
+            ? m.tok_per_sec
+            : cur.avg_tok_per_sec * 0.75 + m.tok_per_sec * 0.25;
+        }
+      }
+    }
+    const summariesSnap = order.map(k => ({ ...running.get(k) }));
+    const units = f.units.map(t => {
+      const meta = ucat[String(t[0])];
+      const flags = meta ? meta.flags : 0;
+      const h = HEX_BY_IDX.get(t[1]);
+      return {
+        uid: t[0],
+        name: meta ? meta.name : `Unit #${t[0]}`,
+        abbrev: meta ? meta.abbrev : `#${t[0]}`,
+        side: meta ? meta.side : "axis",
+        nation: meta ? meta.nation : "it",
+        hex: t[1],
+        hex_id: h ? h.id : "",
+        is_hq: !!(flags & 1),
+        is_armor: !!(flags & 2),
+        is_artillery: !!(flags & 4),
+        is_commander: !!(flags & 8),
+        is_blockship: !!(flags & 16),
+        cur_toe: t[2],
+        max_toe: meta ? meta.max_toe : t[2],
+        broken_toe: t[3],
+        cohesion: t[4],
+        supply_status: SUPPLY_NAMES[t[5]] || "OutOfSupply",
+        engaged: !!t[6]
+      };
+    });
+    const dumps = f.dumps.map(t => {
+      const dm = dcat[String(t[0])];
+      return {
+        id: t[0],
+        side: dm ? dm.side : "axis",
+        name: dm ? dm.name : `Dump #${t[0]}`,
+        hex: dm ? dm.hex : 0,
+        is_major: dm ? dm.is_major : false,
+        fuel: t[1], water: t[2], ammo: t[3], stores: t[4]
+      };
+    });
+    return { ...f, units, dumps, chatter_summaries: summariesSnap };
+  });
+}
+
+async function loadRun(runId) {
+  if (PLAYING) togglePlay();
+  const loader = document.getElementById("loader");
+  loader.classList.remove("hidden");
+  document.getElementById("loaderText").textContent = `Loading ${runId} (334 OpStage frames & logs)...`;
+
+  const url = STATIC_MODE
+    ? `/data/${encodeURIComponent(runId)}/replay.json`
+    : `/api/runs/${encodeURIComponent(runId)}`;
+  const resp = await fetch(url);
+  const data = await resp.json();
+
+  CURRENT_META = data.meta;
+  FRAMES = hydrateReplay(data);
+
+  ALL_EVENTS = [];
+  ALL_CHATTER = [];
+  FRAMES.forEach((f, idx) => {
+    for (const e of f.frame_events) ALL_EVENTS.push({ ...e, _frame_idx: idx });
+    for (const m of f.frame_chatter) ALL_CHATTER.push({ ...m, _frame_idx: idx });
+  });
+
+  document.getElementById("scrubber").max = Math.max(0, FRAMES.length - 1);
+  document.getElementById("runSubtitle").textContent =
+    `${data.meta.run_id} · ${data.meta.turns_completed} Turns · ${ALL_EVENTS.length} Events · ${ALL_CHATTER.length} LLM Dispatches · ${data.meta.final_victory.level}`;
+
+  const dlEl = document.getElementById("rawDownloads");
+  if (STATIC_MODE) {
+    const base = `/data/${encodeURIComponent(runId)}`;
+    dlEl.innerHTML = `<a href="${base}/events.jsonl" download>events.jsonl</a><a href="${base}/chatter.jsonl" download>chatter.jsonl</a><a href="${base}/meta.json" target="_blank">meta.json</a>`;
+  } else {
+    dlEl.innerHTML = "";
+  }
+
+  renderAuditPanel();
+  setFrame(FRAMES.length > 1 ? 1 : 0);
+  renderChatterPanel();
+  renderEventsPanel();
+  loader.classList.add("hidden");
+}
+
+async function boot() {
+  try {
+    // Auto-detect local Rust Replay Server (/api/) vs Static Vercel hosting (/data/)
+    let mapResp = await fetch("/api/map").catch(() => null);
+    let runsResp = null;
+    const isJsonApi = mapResp && mapResp.ok && (mapResp.headers.get("content-type") || "").includes("application/json");
+    if (isJsonApi) {
+      STATIC_MODE = false;
+      runsResp = await fetch("/api/runs");
+    } else {
+      STATIC_MODE = true;
+      [mapResp, runsResp] = await Promise.all([fetch("/data/map.json"), fetch("/data/runs.json")]);
+    }
+    MAP = await mapResp.json();
+    for (const h of MAP.hexes) {
+      HEX_BY_IDX.set(h.idx, h);
+      HEX_BY_ID.set(h.id, h);
+    }
+    for (const vp of (MAP.vp_places || [])) {
+      VP_BY_IDX.set(vp[0], vp);
+    }
+    RUNS = await runsResp.json();
+    const sel = document.getElementById("runSelect");
+    if (!RUNS.length) {
+      sel.innerHTML = `<option>No archived runs found</option>`;
+      document.getElementById("loaderText").textContent = "No archived runs found.";
+      return;
+    }
+    sel.innerHTML = RUNS.map(r => `<option value="${escHtml(r.run_id)}">${escHtml(r.run_id)} (${r.turns_completed}T · ${r.final_victory.axis_vp}–${r.final_victory.cw_vp})</option>`).join("");
+    sel.onchange = () => loadRun(sel.value);
+    resizeCanvas();
+    setCamPreset("frontier");
+    await loadRun(RUNS[0].run_id);
+  } catch (err) {
+    console.error(err);
+    document.getElementById("loaderText").textContent = `Error loading replay data: ${err.message}`;
+  }
+}
+
+boot();
+</script>
+</body>
+</html>

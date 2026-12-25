@@ -1,0 +1,22 @@
+# Local quantized LLM weights (1.9 GB GGUF)
+models/
+*.gguf
+*.safetensors
+*.bin
+
+# Local llama.cpp CUDA / Vulkan binaries & shared libraries (2.0 GB)
+tools/
+
+# Rust build artifacts
+target/
+Cargo.lock.bak
+
+# OS / Editor / Temp artifacts
+.DS_Store
+*.log
+*.swp
+.vercel/
+dist/
+node_modules/
+.cursor/
+.claude/

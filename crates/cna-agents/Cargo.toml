@@ -1,0 +1,16 @@
+[package]
+name = "cna-agents"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tokio.workspace = true
+futures-util.workspace = true
+reqwest.workspace = true
+tracing.workspace = true
+cna-data = { path = "../cna-data" }
+cna-core = { path = "../cna-core" }
+cna-solvers = { path = "../cna-solvers" }

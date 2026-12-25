@@ -1,0 +1,3 @@
+[submodule "data/cna-upstream"]
+	path = data/cna-upstream
+	url = https://github.com/basmith7/cna.git
